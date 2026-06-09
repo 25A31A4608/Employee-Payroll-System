@@ -1,0 +1,136 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Employee {
+    int id;
+    char name[50];
+    float basic_salary;
+    float hra, da, gross_salary;
+};
+
+// Function to calculate salary
+void calculateSalary(struct Employee *e) {
+    e->hra = 0.2 * e->basic_salary;
+    e->da = 0.1 * e->basic_salary;
+    e->gross_salary = e->basic_salary + e->hra + e->da;
+}
+
+// Add Employee
+void addEmployee() {
+    FILE *fp = fopen("employee.txt", "a");
+    struct Employee e;
+
+    printf("Enter ID: ");
+    scanf("%d", &e.id);
+
+    printf("Enter Name: ");
+    scanf("%s", e.name);
+
+    printf("Enter Basic Salary: ");
+    scanf("%f", &e.basic_salary);
+
+    calculateSalary(&e);
+
+    fwrite(&e, sizeof(e), 1, fp);
+    fclose(fp);
+
+    printf("Employee Added Successfully!\n");
+}
+
+// Display Employees
+void displayEmployee() {
+    FILE *fp = fopen("employee.txt", "r");
+    struct Employee e;
+
+    printf("\n--- Employee Records ---\n");
+
+    while (fread(&e, sizeof(e), 1, fp)) {
+        printf("ID: %d\nName: %s\nBasic Salary: %.2f\nHRA: %.2f\nDA: %.2f\nGross: %.2f\n\n",
+               e.id, e.name, e.basic_salary, e.hra, e.da, e.gross_salary);
+    }
+
+    fclose(fp);
+}
+
+// Search Employee
+void searchEmployee() {
+    FILE *fp = fopen("employee.txt", "r");
+    struct Employee e;
+    int id, found = 0;
+
+    printf("Enter Employee ID to search: ");
+    scanf("%d", &id);
+
+    while (fread(&e, sizeof(e), 1, fp)) {
+        if (e.id == id) {
+            printf("\nEmployee Found:\n");
+            printf("Name: %s\nGross Salary: %.2f\n", e.name, e.gross_salary);
+            found = 1;
+            break;
+        }
+    }
+
+    if (!found)
+        printf("Employee Not Found!\n");
+
+    fclose(fp);
+}
+
+// Delete Employee
+void deleteEmployee() {
+    FILE *fp = fopen("employee.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+    struct Employee e;
+    int id, found = 0;
+
+    printf("Enter Employee ID to delete: ");
+    scanf("%d", &id);
+
+    while (fread(&e, sizeof(e), 1, fp)) {
+        if (e.id != id) {
+            fwrite(&e, sizeof(e), 1, temp);
+        } else {
+            found = 1;
+        }
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    remove("employee.txt");
+    rename("temp.txt", "employee.txt");
+
+    if (found)
+        printf("Employee Deleted Successfully!\n");
+    else
+        printf("Employee Not Found!\n");
+}
+
+// Main Menu
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n--- Employee Payroll System ---\n");
+        printf("1. Add Employee\n");
+        printf("2. Display Employees\n");
+        printf("3. Search Employee\n");
+        printf("4. Delete Employee\n");
+        printf("5. Exit\n");
+
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: addEmployee(); break;
+            case 2: displayEmployee(); break;
+            case 3: searchEmployee(); break;
+            case 4: deleteEmployee(); break;
+            case 5: exit(0);
+            default: printf("Invalid choice!\n");
+        }
+    }
+
+    return 0;
+}
